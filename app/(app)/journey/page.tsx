@@ -1,0 +1,12 @@
+import Link from 'next/link'
+import { Bars, many, type SP } from '@/components/ui'
+import { requireStaff } from '@/lib/auth'
+import { loadPeople } from '@/lib/people'
+import { getSettings } from '@/lib/settings'
+export default async function Journey({ searchParams }: { searchParams: SP }) {
+  await requireStaff(); const s = await getSettings(), sp = await searchParams, days = [30, 90, 365].find(d => String(d) === sp.days), all = (await loadPeople(s.rules)).filter(p => !days || Date.now() - +new Date(p.created_at) < days * 864e5)
+  const at = (x: string) => all.filter(p => p.info.stage === x).length, joined = all.filter(p => p.info.stage !== 'New lead'), h = (x: string) => all.filter(p => p.info.health === x).length, src = [...new Set(all.map(p => p.source))].map(x => ({ x, l: all.filter(p => p.source === x) })).sort((a, b) => b.l.length - a.l.length)
+  return <><div className="stackv"><h1>{joined.length} of {many(all.length, 'person', 'people')} became members</h1><div className="row">{[['', 'All time'], ['365', 'Joined us this past year'], ['90', '90 days'], ['30', '30 days']].map(([d, t]) => <Link className={'btn ' + ((sp.days ?? '') === d ? 'go' : '')} key={d} href={d ? '/journey?days=' + d : '/journey'}>{t}</Link>)}</div>
+    <div className="steps"><Link href="/people?stage=New+lead"><b>{at('New lead')}</b><h3>New leads</h3>Not been to an event yet</Link><Link href="/people?stage=New+member"><b>{at('New member')}</b><h3>New members</h3>Fewer than {s.rules.retainedAfter} events</Link><Link href="/people?stage=Retained+member"><b>{at('Retained member')}</b><h3>Retained members</h3>{s.rules.retainedAfter} events or more</Link></div></div>
+    <div className="two"><section className="card"><h2>Which source brings members</h2><table><thead><tr><th>Source</th><th>Leads</th><th>Joined</th><th>Stayed</th></tr></thead><tbody>{src.map(({ x, l }) => <tr key={x}><td>{x}</td><td>{l.length}</td><td>{l.filter(p => p.info.stage !== 'New lead').length}</td><td>{l.filter(p => p.info.stage === 'Retained member').length}</td></tr>)}</tbody></table></section><section className="card"><h2>How members are doing</h2><Bars data={[['Active', h('Active')], ['Going quiet', h('Going quiet')], ['At risk', h('At risk')]]} /><p className="dim">Each person is compared with their own usual gap between events, so a monthly visitor is not flagged after two weeks.</p><Link href="/insights">See retention month by month</Link></section></div></>
+}

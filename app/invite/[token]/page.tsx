@@ -1,0 +1,3 @@
+import { acceptInvite } from '@/app/actions'
+import { Go, Say, type SP } from '@/components/ui'
+export default async ({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: SP }) => <div className="door"><form action={acceptInvite} className="card"><h1>Welcome to the team</h1><p>Choose a password for Community CRM.</p><Say sp={await searchParams} /><input type="hidden" name="token" value={decodeURIComponent((await params).token)} /><label>Password<small>At least 12 characters. Three or four random words work well.</small><input name="password" type="password" autoComplete="new-password" minLength={12} required /></label><Go>Continue</Go></form></div>

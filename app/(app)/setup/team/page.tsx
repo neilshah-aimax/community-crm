@@ -1,0 +1,12 @@
+import Link from 'next/link'
+import { cookies } from 'next/headers'
+import { inviteStaff, resetStaff, updateStaff } from '@/app/actions'
+import { Copy, date, Form, Go, Options, Say, type SP } from '@/components/ui'
+import { requireStaff } from '@/lib/auth'
+import { q } from '@/lib/db'
+export default async function Team({ searchParams }: { searchParams: SP }) {
+  const me = await requireStaff('admin'), sp = await searchParams, l = await q('select s.*, (select max(at) from audit_log a where a.staff_id = s.id) seen from staff s order by active desc, name'), t = sp.ok === 'invited' ? (await cookies()).get('wa_invite')?.value : null, link = t && `${process.env.APP_URL || 'http://localhost:3000'}/invite/${t}`
+  return <><Say sp={sp} /><Link href="/setup">Back to setup</Link><h1>Team</h1>{link && <section className="card"><h2>Send this link to them privately</h2><p>It works once, for three days.</p><code>{link}</code><div><Copy text={link} label="Copy link" /></div></section>}
+    <section className="card">{l.map(s => <div className="task" key={s.id}><div><b>{s.name}</b> <span className="tag grey">{s.active ? (s.role === 'admin' ? 'Admin' : 'Team') : 'No access'}</span><div className="dim">{s.email}. {s.password_hash ? (s.seen ? `Last active ${date(s.seen)}` : '') : 'Has not joined yet'}</div></div>{s.id !== me.id && <Form action={updateStaff} className="row"><input type="hidden" name="id" value={s.id} />{s.active ? <><button name="what" value={s.role === 'admin' ? 'team' : 'admin'}>{s.role === 'admin' ? 'Make team member' : 'Make admin'}</button><button name="what" value="off" className="danger">Remove access</button></> : <button name="what" value="on">Restore access</button>}</Form>}{s.id !== me.id && s.active && <Form action={resetStaff}><input type="hidden" name="id" value={s.id} /><button className="plain">New sign-in link</button></Form>}</div>)}</section>
+    <Form action={inviteStaff} className="card"><h2>Invite someone</h2><div className="form"><label>Name<input name="name" required /></label><label>Work email<input name="email" type="email" required /></label><label>WhatsApp number<small>For attendance reminders</small><input name="phone" type="tel" /></label><label>Role<select name="role"><Options list={['team', 'admin']} /></select></label></div><p className="dim">Team members work with people, events and payments. Admins can also change settings, download the list, erase people and manage the team.</p><div><Go>Create invitation</Go></div></Form></>
+}

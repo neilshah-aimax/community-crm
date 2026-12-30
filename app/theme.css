@@ -1,0 +1,11 @@
+/* The colours. Change one here and it changes everywhere. */
+:root {
+  color-scheme: light;
+  --coral: #f0b429; --coral-deep: #9a3f12; --coral-pale: #fdf1d6;
+  --peri: #5aa386; --peri-deep: #1c6349; --peri-pale: #e9f4ee;
+  --ink: #22302b; --dim: #56645e; --line: #d8e1db; --ground: #f3f6f2; --paper: #ffffff;
+}
+/* Chart colours, checked for colour-blind readers. Keep the order. */
+:root {
+  --pie-1: #e8683a; --pie-2: #5a6ad0; --pie-3: #1f9e89; --pie-4: #c98a00; --pie-5: #a2447f; --pie-6: #3f9bd1; --pie-7: #7a8b2f; --pie-other: #a9b2bc;
+}
